@@ -43,7 +43,7 @@
     PENABLE=1;
     #1;
     value=PRDATA;
-    if ({PREADY,PSLVERR}!=={1'b1,error} || $isunknown(value) ||
+    if ({PREADY,PSLVERR}!=={1'b1,error} || ((^(value)) === 1'bx) ||
         ((write_op || error) && value!==0))
       fail($sformatf("ACCESS write=%b addr=%04h data=%08h expected err=%b got ready/err/data %b/%b/%08h",
            write_op,a,d,error,PREADY,PSLVERR,value));
@@ -90,8 +90,8 @@
     cycle++;
     observe_endpoint();
     if (cycle>watchdog) fail("clock budget exhausted");
-    ck(!$isunknown({PRESETn,PSEL,PENABLE,PWRITE,step_valid,step_ready,
-                    dut.traj_ready,dut.traj_valid,dut.traj_stale,PSLVERR,irq_zgs,irq_ik,irq}),
+    ck(((^({PRESETn,PSEL,PENABLE,PWRITE,step_valid,step_ready,
+                    dut.traj_ready,dut.traj_valid,dut.traj_stale,PSLVERR,irq_zgs,irq_ik,irq})) !== 1'bx),
        "unknown bus/stream/IRQ control");
     ck(PREADY && irq==(irq_zgs | irq_ik),"PREADY or IRQ wiring");
     if (!PRESETn || !PSEL || !PENABLE) ck({PRDATA,PSLVERR}==0,"inactive bus leakage");
@@ -107,7 +107,7 @@
     end else begin
       resetting=0;
       events_z=dut.u_zgs.u_regs.ev_vec;
-      ck(!$isunknown({events_z,dut.u_zgs.launch,dut.u_zgs.pub,dut.u_zgs.eval_done}),"unknown ZGS event");
+      ck(((^({events_z,dut.u_zgs.launch,dut.u_zgs.pub,dut.u_zgs.eval_done})) !== 1'bx),"unknown ZGS event");
       ck(dut.traj_stale==expect_stale,"trajectory stale lifetime");
       if (dut.u_zgs.ev_aborted) expect_stale=0;
       else if (dut.u_zgs.ev_overrun || (dut.u_zgs.eval_done && !dut.u_zgs.pub) ||
@@ -135,7 +135,7 @@
                   dut.u_zgs.mode,dut.u_zgs.eng_final);
       if (dut.u_zgs.pub) begin
         held_payload={dut.u_zgs.pkt_data,dut.u_zgs.pkt_flags,dut.u_zgs.sample_count[15:0]};
-        ck(!$isunknown(held_payload) && !expect_valid,"bad or overwritten publication");
+        ck(((^(held_payload)) !== 1'bx) && !expect_valid,"bad or overwritten publication");
         $fdisplay(trace_fd,"U %0d %036h %06h",cycle,held_payload[167:24],held_payload[23:0]);
         pubs++; expect_valid=1;
       end
@@ -150,7 +150,7 @@
   task automatic open_test();
     string trace_path;
     if (!$value$plusargs("test=%s",id)) $fatal(1,"missing +test");
-    ck(id inside {"B-01","B-02","I-03"},"unknown test");
+    ck(id=="B-01" || id=="B-02" || id=="I-03","unknown test");
     dir="src/tb/hgc/";
     if (!$value$plusargs("trace=%s",trace_path)) trace_path={"hgc-",id,".trace"};
     trace_fd=$fopen(trace_path,"w");

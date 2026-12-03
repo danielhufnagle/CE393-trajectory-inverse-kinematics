@@ -97,7 +97,21 @@ SV B-02 PASS
 SV I-03 PASS
 ```
 
-Logs, traces and the Xcelium library go to `src/tb/build/`, which `src/tb/.gitignore` ignores.
+The same tests also run in Icarus Verilog 13 (about 1 minute in total, most of it I-03):
+
+```bash
+SIM=icarus bash src/tb/run_hgc.sh
+```
+
+The testbenches avoid the SystemVerilog that Icarus lacks or gets wrong. Keep that in mind when you edit them:
+
+- no `inside`: use `==` / range compares;
+- no `case` on strings;
+- no `string.getc()`: use `s[i]`;
+- no `$isunknown(...)` as a task argument: use `(^(x)) !== 1'bx`;
+- no `$fscanf` into a variable local to an automatic task: declare the target at module scope.
+
+Logs, traces and the simulator libraries go to `src/tb/build/<sim>/`, which `src/tb/.gitignore` ignores.
 
 | Test | What it checks |
 |---|---|
