@@ -1,0 +1,5 @@
+reports/
+outputs/
+genus.log*
+genus.cmd*
+fv/

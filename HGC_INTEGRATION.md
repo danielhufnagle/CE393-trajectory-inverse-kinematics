@@ -130,3 +130,25 @@ B-01 and B-02 do not use the IK and are unaffected.
 ## Last result
 
 On 2026-12-03 these files were added on top of `9c33187` and run with Xcelium 21.09: B-01, B-02 and I-03 passed. The only compiler messages were the standard DSEMEL / DSEM2009 notes.
+
+## Synthesis
+
+`src/syn/genus_synth.tcl` synthesizes `hgc_top` from `src/rtl/hgc.f`. `src/syn/constraints.sdc` sets 1 MHz on `PCLK`, with 30% of the cycle allowed for I/O.
+
+1. Set `LIB_DIR` and `LIB_FILES` in the script.
+2. Run it from `src/syn`:
+
+   ```bash
+   genus -files genus_synth.tcl -log genus.log
+   ```
+
+Reports go to `src/syn/reports/`. The netlist, SDC, SDF and Innovus database go to `src/syn/outputs/`. Both folders are ignored by git.
+
+Expected size, from a technology-independent Yosys run: about 70k generic cells and 17k flip-flops. Half the area is the IK network memories (13k flip-flops without reset).
+
+Timing at 1 MHz has a very large margin.
+
+Before tape-out:
+
+- **Reset synchronizer.** `hgc_top` sends `PRESETn` straight to the flip-flops, so the release of reset must already be synchronous to `PCLK`. Otherwise, add a two-flop synchronizer.
+- **Pins.** The 300 port bits are fine for a block with edge pins, but too many for a pad ring.
