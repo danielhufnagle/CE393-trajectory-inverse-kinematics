@@ -1,0 +1,11 @@
+src/rtl/zgs_pkg.sv
+src/rtl/zgs_step_fifo.sv
+src/rtl/zgs_sin_rom.sv
+src/rtl/zgs_zmp_mon.sv
+src/rtl/zgs_engine.sv
+src/rtl/zgs_ctrl.sv
+src/rtl/zgs_out.sv
+src/rtl/zgs_apb_regs.sv
+src/rtl/zgs_top.sv
+src/rtl/hgc_apb_bridge.sv
+src/rtl/hgc_top.sv
