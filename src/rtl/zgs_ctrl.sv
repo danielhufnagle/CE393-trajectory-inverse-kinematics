@@ -146,7 +146,7 @@ module zgs_ctrl
   always_comb begin
     unique case (st_q)
       C_IDLE:   state = ST_IDLE;
-      C_ACTIVE: state = eng_draining ? ST_DRAIN : ST_RUN;
+      C_ACTIVE: state = state_e'(eng_draining ? ST_DRAIN : ST_RUN);
       default:  state = ST_FAULT;
     endcase
   end
