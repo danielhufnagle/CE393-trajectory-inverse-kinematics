@@ -98,6 +98,21 @@ SV I-03 PASS
 ```
 
 Logs, traces and the Xcelium library go to `src/tb/build/`, which `src/tb/.gitignore` ignores.
+The same tests also run in Icarus Verilog 13 (about 1 minute in total, most of it I-03):
+
+```bash
+SIM=icarus bash src/tb/run_hgc.sh
+```
+
+The testbenches avoid the SystemVerilog that Icarus lacks or gets wrong. Keep that in mind when you edit them:
+
+- no `inside`: use `==` / range compares;
+- no `case` on strings;
+- no `string.getc()`: use `s[i]`;
+- no `$isunknown(...)` as a task argument: use `(^(x)) !== 1'bx`;
+- no `$fscanf` into a variable local to an automatic task: declare the target at module scope.
+
+Logs, traces and the simulator libraries go to `src/tb/build/<sim>/`, which `src/tb/.gitignore` ignores.
 
 | Test | What it checks |
 |---|---|
@@ -116,3 +131,25 @@ B-01 and B-02 do not use the IK and are unaffected.
 ## Last result
 
 On 2026-12-03 these files were added on top of `9c33187` and run with Xcelium 21.09: B-01, B-02 and I-03 passed. The only compiler messages were the standard DSEMEL / DSEM2009 notes.
+
+## Synthesis
+
+`src/syn/genus_synth.tcl` synthesizes `hgc_top` from `src/rtl/hgc.f`. `src/syn/constraints.sdc` sets 1 MHz on `PCLK`, with 30% of the cycle allowed for I/O.
+
+1. Set `LIB_DIR` and `LIB_FILES` in the script.
+2. Run it from `src/syn`:
+
+   ```bash
+   genus -files genus_synth.tcl -log genus.log
+   ```
+
+Reports go to `src/syn/reports/`. The netlist, SDC, SDF and Innovus database go to `src/syn/outputs/`. Both folders are ignored by git.
+
+Expected size, from a technology-independent Yosys run: about 70k generic cells and 17k flip-flops. Half the area is the IK network memories (13k flip-flops without reset).
+
+Timing at 1 MHz has a very large margin.
+
+Before tape-out:
+
+- **Reset synchronizer.** `hgc_top` sends `PRESETn` straight to the flip-flops, so the release of reset must already be synchronous to `PCLK`. Otherwise, add a two-flop synchronizer.
+- **Pins.** The 300 port bits are fine for a block with edge pins, but too many for a pad ring.

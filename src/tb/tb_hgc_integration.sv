@@ -14,16 +14,16 @@ module tb_hgc_integration;
   bit motor_held, prev_motor_ready;
   logic [191:0] held_q;
   logic [31:0] nominal_bank[0:16];
+  logic [191:0] expected_q;  // module scope: Icarus cannot $fscanf into an automatic variable
   task automatic observe_endpoint();
-    logic [191:0] expected_q;
     if (!PRESETn) begin motors=0; motor_held=0; prev_motor_ready=1; end
     else begin
-      ck(!$isunknown({joint_ready,joint_valid}),"unknown motor control");
+      ck(((^({joint_ready,joint_valid})) !== 1'bx),"unknown motor control");
       if (joint_ready!=prev_motor_ready) $fdisplay(trace_fd,"K %0d %b",cycle,joint_ready);
       prev_motor_ready=joint_ready;
       if (motor_held) ck(joint_valid && joint_q===held_q,"stalled motor changed");
       if (joint_valid) begin
-        ck(!$isunknown(joint_q),"unknown joint payload");
+        ck(((^(joint_q)) !== 1'bx),"unknown joint payload");
         if (!motor_held) $fdisplay(trace_fd,"J %0d %048h",cycle,joint_q);
         if (joint_ready) begin
           ck($fscanf(expected_fd,"%h",expected_q)==1,"missing expected joint packet");
@@ -43,8 +43,8 @@ module tb_hgc_integration;
     byte c;
     if (s.len()!=digits) fail($sformatf("expected %0d hex digits, got '%s'",digits,s));
     for (int i=0;i<s.len();i++) begin
-      c=s.getc(i);
-      if (!(c inside {["0":"9"],["A":"F"],["a":"f"]})) fail({"bad hex: ",s});
+      c=s[i];
+      if (!((c>="0" && c<="9") || (c>="A" && c<="F") || (c>="a" && c<="f"))) fail({"bad hex: ",s});
     end
     if ($sscanf(s,"%h",value)!=1) fail({"invalid hex: ",s});
     return value;
@@ -76,7 +76,7 @@ module tb_hgc_integration;
           'h1018: begin
             mem++;
             if (mem==1452) rd('h1008,0,'h10);
-            if (mem inside {1,1312,1313,1382,1383,1452}) begin
+            if (mem==1 || mem==1312 || mem==1313 || mem==1382 || mem==1383 || mem==1452) begin
               rd('h1014,mem); rd('h1018,0); rd('h1014,mem);
             end
           end

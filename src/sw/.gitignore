@@ -1,0 +1,3 @@
+sim_*_log.npz
+asti_*_log.npz
+__pycache__/

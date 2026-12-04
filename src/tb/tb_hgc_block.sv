@@ -37,8 +37,9 @@ module tb_hgc_block;
   logic [10:0] flags, mask;
   bit delayed_irq, expected_arm;
   function automatic bit writable(input logic [12:0] a);
-    return a inside {'h1000,'h1008,'h100c,'h1010,'h1014,'h1018,'h10b0} ||
-           (a[1:0]==0 && a inside {['h1040:'h1078],['h1080:'h10ac]});
+    return a=='h1000 || a=='h1008 || a=='h100c || a=='h1010 || a=='h1014 ||
+           a=='h1018 || a=='h10b0 ||
+           (a[1:0]==0 && ((a>='h1040 && a<='h1078) || (a>='h1080 && a<='h10ac)));
   endfunction
   task automatic observe_endpoint();
     if (!PRESETn) expected_arm=0;
@@ -101,7 +102,7 @@ module tb_hgc_block;
           end
         endcase
       end
-      if (mapped && a>='h1000 && !(a inside {'h10b4,'h1010,'h1000,'h1018}))
+      if (mapped && a>='h1000 && !(a=='h10b4 || a=='h1010 || a=='h1000 || a=='h1018))
         exp={24'h5aa500,8'(a)};
       rd(a,exp,'1,!mapped);
       if (!mapped || readonly_word) wr(a,'hffffffff,1);
@@ -200,11 +201,9 @@ module tb_hgc_block;
 
   initial begin
     watchdog=5000; open_test();
-    case (id)
-      "B-01": begin watchdog=50000; bus_phases(); end
-      "B-02": begin watchdog=450000; scheduler_commands(); end
-      default: fail("expected B-01 or B-02");
-    endcase
+    if (id=="B-01") begin watchdog=50000; bus_phases(); end
+    else if (id=="B-02") begin watchdog=450000; scheduler_commands(); end
+    else fail("expected B-01 or B-02");
     finish_test();
   end
 endmodule
