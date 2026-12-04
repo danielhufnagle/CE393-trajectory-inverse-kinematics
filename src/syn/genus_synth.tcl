@@ -3,8 +3,8 @@
 # Fill in LIB_DIR and LIB_FILES for your standard-cell library first. Not run here (no Genus on the
 # development machine); adjust option names to your Genus version if one is rejected.
 
-set LIB_DIR   "/path/to/stdcell/lib"
-set LIB_FILES {your_stdcell_tt.lib}
+set LIB_DIR   "/vol/ece303/genus_tutorial"
+set LIB_FILES {NangateOpenCellLibrary_typical.lib}
 set TOP       hgc_top
 set ROOT      [file normalize ../..]   ;# repo root: hgc.f lists paths as src/rtl/...
 

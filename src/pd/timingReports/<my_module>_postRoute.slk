@@ -1,0 +1,2 @@
+# Format: clock  timeReq  slackR/slackF  setupR/setupF  instName/pinName   # cycle(s)
+PCLK(R)->PCLK(R)	680.000  */379.624       */300.000       PSLVERR    1
